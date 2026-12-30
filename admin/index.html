@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>灰盒工作台 · 公告管理</title>
+<style>
+:root{font-family:system-ui,-apple-system,"Segoe UI","Microsoft YaHei",sans-serif;color:#26313a;background:#f5f7f8;font-synthesis:none}
+*{box-sizing:border-box}body{margin:0}.shell{max-width:900px;margin:0 auto;padding:38px 22px 70px}
+header{display:flex;justify-content:space-between;align-items:flex-end;gap:16px;margin-bottom:28px}
+.eyebrow{font-size:12px;letter-spacing:.12em;color:#71808a}h1{font-size:25px;font-weight:600;margin:7px 0 0}.sub{font-size:13px;color:#78858d;margin-top:7px}
+.panel{background:#fff;border:1px solid #e4e9ec;border-radius:13px;padding:21px;margin:15px 0}
+h2{font-size:16px;font-weight:600;margin:0 0 16px}.hint{font-size:12px;color:#7b878e;line-height:1.7}
+label{display:block;font-size:13px;color:#52616a;margin:13px 0 6px}
+input,textarea,select{font:inherit;font-size:14px;width:100%;border:1px solid #dce3e7;border-radius:8px;padding:10px 11px;background:#fff;color:#26313a;outline:none}
+input:focus,textarea:focus{border-color:#8daebc}textarea{min-height:90px;resize:vertical;line-height:1.6}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.row{display:flex;gap:9px;align-items:center}.row>*{flex:1}
+button{border:1px solid #dce3e7;background:#fff;border-radius:8px;padding:9px 13px;font:inherit;font-size:13px;cursor:pointer;color:#34434b}
+button.primary{background:#334c59;color:#fff;border-color:#334c59}button.danger{color:#9b4b4b}
+button:disabled{opacity:.5;cursor:not-allowed}
+.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:17px}.status{font-size:13px;color:#62727b;margin-top:12px;min-height:20px}.status.error{color:#a34b4b}.status.ok{color:#34745c}
+.item{border:1px solid #e6ebee;border-radius:9px;padding:13px;margin:12px 0}.item-head{display:flex;justify-content:space-between;align-items:center}
+.item-title{font-size:13px;font-weight:600}.muted{color:#8a969d;font-size:12px}
+hr{border:0;border-top:1px solid #edf0f2;margin:19px 0}
+footer{font-size:12px;color:#8a969d;line-height:1.7;margin-top:25px}
+@media(max-width:620px){.shell{padding:25px 14px}.grid{grid-template-columns:1fr}header{display:block}}
+</style>
+</head>
+<body>
+<div class="shell">
+<header><div><div class="eyebrow">GREYBOX WORKBENCH / CONTROL</div><h1>公告与版本管理</h1><div class="sub">远程更新内容管理 · kllllllllll99/greybox-updates</div></div></header>
+<section class="panel">
+<h2>GitHub 发布权限</h2>
+<div class="hint">创建一个 Fine-grained personal access token，仅授权 <b>greybox-updates</b> 这个仓库的 <b>Contents: Read and write</b>。建议设置较短有效期。Token 只在本页面内存中使用，刷新页面后需要重新输入；不会写入仓库或浏览器存储。</div>
+<label for="token">Personal access token</label><input id="token" type="password" autocomplete="off" placeholder="github_pat_…" spellcheck="false">
+<div class="actions"><button class="primary" id="load">连接并读取远程数据</button><button id="clearToken">清除令牌</button></div><div id="connection" class="status">尚未连接。</div>
+</section>
+<section class="panel">
+<h2>当前版本</h2>
+<div class="grid"><div><label for="version">最新版本号</label><input id="version" placeholder="9.12"></div><div><label for="minimum">最低兼容版本（可留空）</label><input id="minimum" placeholder="例如 9.0"></div></div>
+<label for="notes">更新日志（每行一条）</label><textarea id="notes" placeholder="优化了……&#10;修复了……"></textarea>
+<div id="downloads"></div><div class="actions"><button id="addDownload">＋ 添加下载渠道</button><button class="primary" id="publishVersion" disabled>发布版本信息</button></div>
+<div id="versionStatus" class="status"></div>
+</section>
+<section class="panel">
+<div class="item-head"><h2 style="margin:0">公告管理</h2><button id="addAnnouncement">＋ 新建公告</button></div>
+<div class="hint">公告正文按纯文本保存。链接仅接受 HTTPS 地址。</div>
+<div id="announcements"></div>
+<div class="actions"><button class="primary" id="publishAnnouncements" disabled>发布公告列表</button></div>
+<div id="announcementStatus" class="status"></div>
+</section>
+<footer>安全提示：不要把个人访问令牌发给任何人，也不要截图分享包含令牌的页面。若怀疑令牌泄露，请立即在 GitHub 删除该令牌并重新创建。此页面不会把令牌保存到 localStorage、sessionStorage 或 URL。</footer>
+</div>
+<script>
+const OWNER="kllllllllll99",REPO="greybox-updates",BRANCH="main";
+const $=id=>document.getElementById(id);
+let token="",versionSha="",announcementSha="",loaded=false;
+let versionData={schema_version:1,product:"greybox-workbench",product_name:"灰盒工作台",latest_version:"9.11",minimum_supported_version:null,published_at:null,release_notes:[],downloads:[]};
+let announcementData={schema_version:1,updated_at:null,announcements:[]};
+const api=(path)=>"https://api.github.com/repos/"+OWNER+"/"+REPO+"/contents/"+path;
+function status(id,msg,type=""){const el=$(id);el.textContent=msg;el.className="status "+type}
+function enc64(str){const bytes=new TextEncoder().encode(str);let bin="";bytes.forEach(b=>bin+=String.fromCharCode(b));return btoa(bin)}
+async function request(url,opts={}){const r=await fetch(url,{...opts,headers:{"Accept":"application/vnd.github+json","Authorization":"Bearer "+token,"X-GitHub-Api-Version":"2022-11-28",...(opts.headers||{})}});if(!r.ok){let m="HTTP "+r.status;try{const j=await r.json();m=j.message||m}catch{}throw new Error(m)}return r.status===204?null:r.json()}
+async function readFile(path){const j=await request(api(path)+"?ref="+BRANCH);return {text:new TextDecoder().decode(Uint8Array.from(atob(j.content.replace(/\n/g,"")),c=>c.charCodeAt(0))),sha:j.sha}}
+function addDownloadRow(item={label:"",url:""}){const wrap=document.createElement("div");wrap.className="item download";wrap.innerHTML='<div class="item-head"><span class="item-title">下载渠道</span><button type="button" class="danger remove">删除</button></div><div class="grid"><div><label>渠道名称</label><input class="dl-label" placeholder="夸克网盘 / 百度网盘"></div><div><label>下载链接（HTTPS）</label><input class="dl-url" placeholder="https://…"></div></div>';wrap.querySelector(".dl-label").value=item.label||"";wrap.querySelector(".dl-url").value=item.url||"";wrap.querySelector(".remove").onclick=()=>wrap.remove();$("downloads").append(wrap)}
+function addAnnouncementCard(item={}){const wrap=document.createElement("div");wrap.className="item announcement";wrap.innerHTML='<div class="item-head"><span class="item-title">公告</span><button type="button" class="danger remove">删除</button></div><label>标题</label><input class="a-title" placeholder="公告标题"><div class="grid"><div><label>类型</label><select class="a-type"><option value="notice">普通公告</option><option value="maintenance">维护通知</option><option value="important">重要通知</option></select></div><div><label>状态</label><select class="a-active"><option value="true">显示</option><option value="false">隐藏</option></select></div></div><label>正文</label><textarea class="a-body" placeholder="公告正文"></textarea><label>外部链接（可留空，仅 HTTPS）</label><input class="a-url" placeholder="https://…">';wrap.querySelector(".a-title").value=item.title||"";wrap.querySelector(".a-type").value=item.type||"notice";wrap.querySelector(".a-active").value=String(item.active!==false);wrap.querySelector(".a-body").value=item.body||"";wrap.querySelector(".a-url").value=item.url||"";wrap.querySelector(".remove").onclick=()=>wrap.remove();$("announcements").append(wrap)}
+function render(){ $("version").value=versionData.latest_version||"";$("minimum").value=versionData.minimum_supported_version||"";$("notes").value=(versionData.release_notes||[]).join("\n");$("downloads").innerHTML="";(versionData.downloads||[]).forEach(addDownloadRow);$("announcements").innerHTML="";(announcementData.announcements||[]).forEach(addAnnouncementCard);$("publishVersion").disabled=false;$("publishAnnouncements").disabled=false;loaded=true}
+$("load").onclick=async()=>{token=$("token").value.trim();if(!token){status("connection","请先输入 GitHub Token。","error");return}try{status("connection","正在读取仓库…");const [v,a]=await Promise.all([readFile("version.json"),readFile("announcements.json")]);versionSha=v.sha;announcementSha=a.sha;versionData=JSON.parse(v.text);announcementData=JSON.parse(a.text);render();status("connection","已连接，远程数据读取成功。","ok")}catch(e){loaded=false;$("publishVersion").disabled=true;$("publishAnnouncements").disabled=true;status("connection","连接失败："+e.message,"error")}}
+$("clearToken").onclick=()=>{$("token").value="";token="";loaded=false;$("publishVersion").disabled=true;$("publishAnnouncements").disabled=true;status("connection","令牌已从当前页面内存清除。")}
+$("addDownload").onclick=()=>addDownloadRow();
+$("addAnnouncement").onclick=()=>addAnnouncementCard();
+async function writeFile(path,content,sha,message){const body={message,content:enc64(content),branch:BRANCH,sha};return request(api(path),{method:"PUT",headers:{"Content-Type":"application/json"},body:JSON.stringify(body)})}
+$("publishVersion").onclick=async()=>{if(!loaded)return;try{const v=$("version").value.trim();if(!v)throw Error("请填写版本号");const downloads=[...document.querySelectorAll(".download")].map(x=>({label:x.querySelector(".dl-label").value.trim(),url:x.querySelector(".dl-url").value.trim()})).filter(x=>x.label||x.url);for(const d of downloads){if(!d.label||!d.url)throw Error("每个下载渠道都需要名称和链接");if(!/^https:\/\//i.test(d.url))throw Error("下载链接必须使用 HTTPS")}const data={...versionData,latest_version:v,minimum_supported_version:$("minimum").value.trim()||null,published_at:new Date().toISOString(),release_notes:$("notes").value.split("\n").map(x=>x.trim()).filter(Boolean),downloads};const out=await writeFile("version.json",JSON.stringify(data,null,2)+"\n",versionSha,"Publish version "+v);versionSha=out.content.sha;versionData=data;status("versionStatus","版本信息已发布。","ok")}catch(e){status("versionStatus","发布失败："+e.message,"error")}}
+$("publishAnnouncements").onclick=async()=>{if(!loaded)return;try{const cards=[...document.querySelectorAll(".announcement")];const entries=cards.map((x,i)=>{const url=x.querySelector(".a-url").value.trim();if(url&&!/^https:\/\//i.test(url))throw Error("公告链接必须使用 HTTPS");return{id:x.dataset.id||("notice-"+Date.now()+"-"+i),title:x.querySelector(".a-title").value.trim(),type:x.querySelector(".a-type").value,active:x.querySelector(".a-active").value==="true",body:x.querySelector(".a-body").value.trim(),url:url||null,published_at:x.dataset.published||new Date().toISOString()}});if(entries.some(x=>!x.title||!x.body))throw Error("每条公告都需要标题和正文");const data={schema_version:1,updated_at:new Date().toISOString(),announcements:entries};const out=await writeFile("announcements.json",JSON.stringify(data,null,2)+"\n",announcementSha,"Publish announcements");announcementSha=out.content.sha;announcementData=data;status("announcementStatus","公告列表已发布。","ok")}catch(e){status("announcementStatus","发布失败："+e.message,"error")}}
+</script>
+</body></html>
