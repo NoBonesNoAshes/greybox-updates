@@ -1,0 +1,12 @@
+{
+  "schema_version": 1,
+  "product": "greybox-workbench",
+  "product_name": "灰盒工作台",
+  "latest_version": "9.11",
+  "minimum_supported_version": null,
+  "published_at": null,
+  "release_notes": [
+    "远程更新服务初始化。当前登记版本为 V9.11，尚未发布更高版本。"
+  ],
+  "downloads": []
+}
