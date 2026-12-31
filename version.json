@@ -2,19 +2,18 @@
   "schema_version": 1,
   "product": "greybox-workbench",
   "product_name": "灰盒工作台",
-  "latest_version": "9.14",
+  "latest_version": "10.0.0",
   "minimum_supported_version": null,
-  "published_at": "2026-12-31T01:13:17.107Z",
+  "published_at": "2026-12-31T12:48:56.560Z",
   "release_notes": [
-    "新增远程版本检查功能，可读取最新版本信息、更新说明及下载入口。",
-    "优化通知与公告交互体验，调整公告详情弹窗尺寸、圆角、滚动区域及阅读留白。",
-    "优化下载链接与提取码区域布局及交互状态。",
-    "为通知面板、公告卡片和弹窗增加轻量动态效果。"
+    "1. 报价模板修复并升级：可加多个分类和细项，右边实时看报价图，也能直接存图。",
+    "2. 添加了「数据报告」：能看日报、周报、月报和年度总结，到了周一、月初、年初会提醒你生成。生成后会存下来不怕以后改订单跟着变，也能导出图片和 PDF。",
+    "3. 公告加载更稳了：连不上 GitHub 时会自动切到备用线路，断网也能看到上次缓存的公告。"
   ],
   "downloads": [
     {
-      "label": "蓝奏云下载（提取码：evp7）",
-      "url": "https://wwbrt.lanzouu.com/iPHhM4lb9i6f"
+      "label": "蓝奏云下载（提取码：ggpk）",
+      "url": "https://wwbrt.lanzouu.com/i8WLc4ld4qfe"
     }
   ]
 }
