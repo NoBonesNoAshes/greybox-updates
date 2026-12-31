@@ -1,0 +1,26 @@
+name: Purge jsDelivr Cache
+
+on:
+  push:
+    branches:
+      - main
+    paths:
+      - announcements.json
+      - version.json
+  workflow_dispatch:
+
+jobs:
+  purge:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Purge announcements.json
+        run: |
+          curl --fail --silent --show-error \
+            "https://purge.jsdelivr.net/gh/kllllllllll99/greybox-updates@main/announcements.json"
+          echo ""
+
+      - name: Purge version.json
+        run: |
+          curl --fail --silent --show-error \
+            "https://purge.jsdelivr.net/gh/kllllllllll99/greybox-updates@main/version.json"
+          echo ""
