@@ -1,5 +1,15 @@
 {
   "schema_version": 1,
-  "updated_at": "2026-12-31T00:10:18.765Z",
-  "announcements": []
+  "updated_at": "2026-12-31T00:13:59.351Z",
+  "announcements": [
+    {
+      "id": "notice-1798676039351-0",
+      "title": "1111",
+      "type": "notice",
+      "active": true,
+      "body": "测试1",
+      "url": "https://wwbrt.lanzouu.com/ipUtl4l5i0qf",
+      "published_at": "2026-12-31T00:13:59.351Z"
+    }
+  ]
 }
