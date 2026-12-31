@@ -2,11 +2,19 @@
   "schema_version": 1,
   "product": "greybox-workbench",
   "product_name": "灰盒工作台",
-  "latest_version": "9.11",
+  "latest_version": "9.14",
   "minimum_supported_version": null,
-  "published_at": "2026-12-31T00:10:13.349Z",
+  "published_at": "2026-12-31T01:13:17.107Z",
   "release_notes": [
-    "远程更新服务初始化。当前登记版本为 V9.11，尚未发布更高版本。"
+    "新增远程版本检查功能，可读取最新版本信息、更新说明及下载入口。",
+    "优化通知与公告交互体验，调整公告详情弹窗尺寸、圆角、滚动区域及阅读留白。",
+    "优化下载链接与提取码区域布局及交互状态。",
+    "为通知面板、公告卡片和弹窗增加轻量动态效果。"
   ],
-  "downloads": []
+  "downloads": [
+    {
+      "label": "蓝奏云下载（提取码：evp7）",
+      "url": "https://wwbrt.lanzouu.com/iPHhM4lb9i6f"
+    }
+  ]
 }
